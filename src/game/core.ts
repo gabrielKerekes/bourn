@@ -51,7 +51,9 @@ export function fx(g: Game, e: Omit<Fx, 'id'>) {
 
 let logCounter = 0;
 export function log(g: Game, player: 0 | 1, text: string, cardId?: string) {
-  g.log.push({ id: ++logCounter, player, text, cardId });
+  // Continue from the game's own last entry so a game reloaded from a save never reuses ids.
+  logCounter = Math.max(logCounter, g.log.at(-1)?.id ?? 0) + 1;
+  g.log.push({ id: logCounter, player, text, cardId });
   if (g.log.length > 60) g.log.shift();
 }
 

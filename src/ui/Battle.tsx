@@ -5,12 +5,12 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type ReactElement } from 'react';
 import { nextMove, type Move } from '../game/ai';
 import { CARDS, HEROES, SEASONS, getCard, isFrozen, season } from '../game/core';
-import { starterDeck } from '../game/decks';
+import { deleteSave, putSave } from '../game/saves';
 import {
-  attack, attackTargets, canAttack, canPlay, canUsePower, cardTargets, concede, createGame, endTurn, heroPower, playCard,
+  attack, attackTargets, canAttack, canPlay, canUsePower, cardTargets, concede, endTurn, heroPower, playCard,
   targetsFor, useHeroPower,
 } from '../game/engine';
-import type { ClassId, Deck, Game, Minion } from '../game/types';
+import type { Game, Minion } from '../game/types';
 import { redactFor, type Link, type NetMsg } from '../net/net';
 import { Glyph } from './Art';
 import { Board, HeroRow, Pile, hasMoves } from './BattleParts';
@@ -19,10 +19,11 @@ import { FxDirector } from './fx/director';
 import { delay, nextKey, useFx } from './fx/useFx';
 import { Ambient } from './fx/Ambient';
 
+/** Every battle autosaves under `saveId` until it ends. Online modes remember their room `code`. */
 export type BattleMode =
-  | { kind: 'ai'; deck: Deck; enemyCls: ClassId }
-  | { kind: 'host'; link: Link; game: Game }
-  | { kind: 'guest'; link: Link; initial: Game };
+  | { kind: 'ai'; game: Game; saveId: string }
+  | { kind: 'host'; link: Link; game: Game; saveId: string; code: string }
+  | { kind: 'guest'; link: Link; initial: Game; saveId: string; code: string };
 
 type Selection =
   | { kind: 'card'; handUid: number; targets: string[]; source: string }
@@ -33,14 +34,11 @@ interface Line { key: string; x1: number; y1: number; x2: number; y2: number }
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-export function Battle({ mode, onExit }: { mode: BattleMode; onExit: () => void }) {
+/** `onExit(true)` asks to reconnect: reinvite (host) or rejoin (guest) a dropped duel. */
+export function Battle({ mode, onExit }: { mode: BattleMode; onExit: (reconnect?: boolean) => void }) {
   const pov: 0 | 1 = mode.kind === 'guest' ? 1 : 0;
   const gRef = useRef<Game | null>(null);
-  if (!gRef.current) {
-    gRef.current = mode.kind === 'ai'
-      ? createGame([{ cls: mode.deck.cls, cards: mode.deck.cards }, starterDeck(mode.enemyCls)])
-      : mode.kind === 'host' ? mode.game : mode.initial;
-  }
+  if (!gRef.current) gRef.current = mode.kind === 'guest' ? mode.initial : mode.game;
   const g = gRef.current;
   const me = g.players[pov];
   const foe = g.players[1 - pov];
@@ -74,13 +72,18 @@ export function Battle({ mode, onExit }: { mode: BattleMode; onExit: () => void 
     fx.turnStart(cur === pov, cur);
   };
 
-  /** Apply a state change and play the resulting fx. */
+  const save = useCallback(() => {
+    putSave({ id: mode.saveId, kind: mode.kind, game: gRef.current!, pov, code: mode.kind === 'ai' ? undefined : mode.code });
+  }, [mode, pov]);
+
+  /** Apply a state change, autosave it, and play the resulting fx. */
   const apply = useCallback((fn: () => void) => {
     fx.snapshot();
     fn();
+    save();
     rerender();
     requestAnimationFrame(() => requestAnimationFrame(() => fx.process(gRef.current!)));
-  }, [fx.snapshot, fx.process]);
+  }, [fx.snapshot, fx.process, save]);
 
   /** Animate a move. `doApply` performs the actual state change at the right moment. */
   const runMove = useCallback(async (m: Move, doApply: () => void, cardId: string | undefined, actor: 0 | 1) => {
@@ -224,7 +227,7 @@ export function Battle({ mode, onExit }: { mode: BattleMode; onExit: () => void 
   }, [link, mode.kind, perform, runMove, broadcast, apply]);
 
   useEffect(() => () => link?.close(), [link]);
-  useEffect(() => { turnBanner(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { save(); turnBanner(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- binding chains between minions
   useLayoutEffect(() => {
@@ -328,7 +331,7 @@ export function Battle({ mode, onExit }: { mode: BattleMode; onExit: () => void 
 
   const onConcede = () => {
     if (!confirm('Concede this battle?')) return;
-    if (mode.kind === 'ai') { onExit(); return; }
+    if (mode.kind === 'ai') { deleteSave(mode.saveId); onExit(); return; }
     if (mode.kind === 'guest') { mode.link.send({ t: 'concede' }); return; }
     enqueue(async () => apply(() => { concede(gRef.current!, 0); broadcast(); }));
   };
@@ -472,6 +475,14 @@ export function Battle({ mode, onExit }: { mode: BattleMode; onExit: () => void 
           {myTurn ? 'End Turn' : g.current !== pov ? 'Enemy Turn' : '…'}
         </button>
         <div data-fx="pile-me"><Pile count={me.deck.length} label="Your deck" /></div>
+        <button
+          className="btn ghost small"
+          onClick={() => onExit()}
+          disabled={g.winner !== null}
+          title={mode.kind === 'guest' ? 'Leave; your host keeps the duel and can reinvite you' : 'Leave now and continue later from the main menu'}
+        >
+          {mode.kind === 'guest' ? 'Leave' : 'Save & Leave'}
+        </button>
         <button className="btn ghost small" onClick={onConcede} disabled={g.winner !== null}>Concede</button>
       </aside>
 
@@ -506,9 +517,16 @@ export function Battle({ mode, onExit }: { mode: BattleMode; onExit: () => void 
                 ? `${HEROES[foe.heroId].name} falls. The edge holds — for now.`
                 : lost
                   ? `${HEROES[me.heroId].name} is lost to the dark.`
-                  : g.winner === 'draw' ? 'Both lie still beneath the grey sky.' : 'Your opponent has vanished into the fog.'}
+                  : g.winner === 'draw' ? 'Both lie still beneath the grey sky.'
+                    : mode.kind === 'host' ? 'Your opponent has vanished into the fog. The duel is saved — reinvite them, or anyone, to finish it.'
+                      : 'Your host has vanished into the fog. They keep the duel and can reopen it for you.'}
             </p>
-            <button className="btn" onClick={onExit}>Return</button>
+            <div className="gameover-actions">
+              {g.winner === null && disconnected && (
+                <button className="btn" onClick={() => onExit(true)}>{mode.kind === 'host' ? 'Reinvite' : 'Rejoin'}</button>
+              )}
+              <button className={g.winner === null ? 'btn ghost' : 'btn'} onClick={() => onExit()}>Return</button>
+            </div>
           </div>
         </div>
       )}

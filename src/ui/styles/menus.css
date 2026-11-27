@@ -528,3 +528,11 @@ div.deck-tile { cursor: default; }
   .menu-scene .ms-layer { transition: none; transform: none; }
   .ash, .embers { display: none; }
 }
+
+/* ---------------------------------------------------------------- saved battles */
+
+.saved-duel-line { display: block; margin: 0; font-size: 1em; color: var(--ink-dim); }
+.saved-duel-line b { font-family: 'Cinzel', serif; }
+.save-tile .saved-duel-line { font-size: 0.95em; line-height: 1.2; }
+.lobby-error-inline { margin: 0; color: #ff8a6a; font-style: italic; font-size: 1.15em; }
+.menu-actions > :nth-child(4) { animation-delay: 0.48s; }

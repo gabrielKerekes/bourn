@@ -304,6 +304,7 @@
 .gameover-panel.win h1 { color: var(--gold-hi, #ffe0a0); text-shadow: 0 0 0.3em rgba(255, 170, 60, 0.6); }
 .gameover-panel.loss h1 { color: #c2271c; text-shadow: 0 0 0.3em rgba(160, 0, 0, 0.7); }
 .gameover-panel p { font-size: 1.6em; font-style: italic; color: var(--ink-dim); margin: 0 0 1em; animation: fade-in 1s 0.7s ease both; }
+.gameover-actions { display: flex; gap: 1em; animation: fade-in 1s 0.9s ease both; }
 .gameover-panel .btn { animation: fade-in 0.8s 1.1s ease both; }
 @keyframes go-title { 0% { opacity: 0; letter-spacing: 0.7em; filter: blur(12px); transform: scale(1.15); } 60% { opacity: 1; filter: none; } 100% { letter-spacing: 0.2em; transform: none; } }
 @keyframes go-rays { to { transform: rotate(360deg); } }

@@ -59,12 +59,20 @@ export interface HostSession {
   cancel(): void;
 }
 
-export function hostGame(): Promise<HostSession> {
+/** Open a room. With `preferCode` (resuming a saved duel) the old code is reused so old invite links still
+ *  work; if the signalling server still holds it, a fresh code is used instead. */
+export function hostGame(preferCode?: string): Promise<HostSession> {
   return new Promise((resolve, reject) => {
-    const code = newCode();
+    const code = preferCode ?? newCode();
     const peer = new Peer(PREFIX + code);
     let settled = false;
-    peer.on('error', (e) => { if (!settled) { settled = true; reject(e); } });
+    peer.on('error', (e) => {
+      if (settled) return;
+      settled = true;
+      peer.destroy();
+      if (preferCode && (e as { type?: string }).type === 'unavailable-id') hostGame().then(resolve, reject);
+      else reject(e);
+    });
     peer.on('open', () => {
       settled = true;
       const guest = new Promise<Link>((res) => {
