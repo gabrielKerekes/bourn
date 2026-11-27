@@ -1,0 +1,6 @@
+node_modules
+dist
+.git
+docs
+src/ui/icons.generated.ts
+*.tsbuildinfo
