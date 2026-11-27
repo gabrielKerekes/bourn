@@ -1,0 +1,178 @@
+/* ---- card
+   Frame artwork lives in art/CardFrame.tsx (SVG, 240×336 units = 12em × 16.8em, 20 units per em). */
+
+.card {
+  --cls: #b8a682;
+  --rarity: #cfc6b4;
+  position: relative; width: 12em; height: 16.8em; flex: none;
+  border-radius: 0.55em;
+  box-shadow: 0 0.35em 0.9em rgba(0, 0, 0, 0.8), 0 0.1em 0.2em rgba(0, 0, 0, 0.9);
+  color: var(--ink);
+  font-family: 'Cormorant Garamond', serif;
+}
+.card-frame, .card-ornament { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.card-ornament { z-index: 2; overflow: visible; }
+/* grain over the metal and stone */
+.card::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  background: var(--stone-noise); background-size: 14em; opacity: 0.32; mix-blend-mode: overlay;
+}
+.card-art { position: absolute; left: 0.6em; top: 0.6em; width: 10.8em; height: 8.1em; z-index: 1; background: #000; }
+.card-art::after { content: ''; position: absolute; inset: 0; background: var(--stone-noise); background-size: 10em; opacity: 0.4; mix-blend-mode: soft-light; pointer-events: none; }
+.art { display: block; width: 100%; height: 100%; }
+
+.orn .orn-glow { fill: var(--cls-light); opacity: 0.9; }
+.orn .orn-rivet { fill: url(#bn-rivet); }
+.orn .orn-hole { fill: #0d0b09; }
+.orn .orn-line { fill: none; }
+
+.card-name {
+  position: absolute; left: 1em; right: 1em; top: 8.3em; height: 1.6em; z-index: 4;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.card-name span {
+  font-family: 'Cinzel', serif; font-weight: 700; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+  color: #f3e6c8; text-shadow: 0 0.08em 0.1em #000, 0 0 0.3em rgba(0, 0, 0, 0.9);
+}
+.card-spell .card-name { top: 8.2em; }
+.card-spell .card-name span { color: #ffe9cc; }
+.rarity-legendary .card-name span { color: #ffe1a0; text-shadow: 0 0.08em 0.1em #000, 0 0 0.4em rgba(255, 150, 40, 0.5); }
+
+/* rarity sigil: a small flame-cut gem under the name */
+.card-gem {
+  position: absolute; left: 50%; top: 9.6em; width: 0.8em; height: 0.95em; margin-left: -0.4em; z-index: 4;
+  clip-path: polygon(50% 0, 70% 30%, 92% 58%, 84% 86%, 50% 100%, 16% 86%, 8% 58%, 30% 30%);
+  background: radial-gradient(circle at 45% 65%, #fff 0, var(--rarity) 35%, color-mix(in srgb, var(--rarity) 40%, #000) 90%);
+  filter: drop-shadow(0 0 0.12em #000);
+}
+.card-gem::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0, 0, 0, 0.35)); }
+.rarity-common .card-gem { background: radial-gradient(circle at 45% 65%, #e8e0d0 0, #8a8274 45%, #2a2620 90%); }
+
+.card-text {
+  position: absolute; left: 1.15em; right: 1.15em; top: 10.3em; bottom: 1.7em; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.25em;
+  padding: 0.15em 0.35em;
+  overflow: hidden;
+  color: #ece2cc;
+}
+.card-text > div:first-child { font-size: 0.9em; line-height: 1.12; font-weight: 600; text-shadow: 0 0.06em 0.12em #000; }
+.card-flavor { font-size: 0.66em; line-height: 1.1; font-style: italic; color: var(--ink-dim); }
+.card-text > div:first-child:empty + .card-flavor { font-size: 0.8em; }
+.kw { font-family: 'Cinzel', serif; font-weight: 700; font-size: 0.92em; color: #fff2d2; }
+.kw-spring { color: #a8f0a0; } .kw-summer { color: #ffd76a; } .kw-autumn { color: #ff9e5a; } .kw-winter { color: #a8dcff; }
+.kw-burn, .kw-ingest { color: #ffb27a; } .kw-swear, .kw-oath { color: #bfe0ff; } .kw-bind, .kw-bound { color: #e5c4ff; }
+.kw-consume, .kw-blood { color: #ff8a9a; }
+
+/* spells: dark ink on smoked vellum */
+.card-spell .card-text { left: 1.45em; right: 1.45em; top: 10.55em; bottom: 1.9em; color: #2a1c0e; }
+.card-spell .card-text > div:first-child { text-shadow: 0 0 0.25em rgba(240, 225, 190, 0.6); font-weight: 700; }
+.card-spell .card-flavor { color: #5e4a2e; }
+.card-spell .kw { color: #4a1808; }
+.card-spell .kw-spring { color: #2a5e1e; } .card-spell .kw-summer { color: #6e4e00; } .card-spell .kw-autumn { color: #86340a; } .card-spell .kw-winter { color: #1a4874; }
+.card-spell .kw-burn, .card-spell .kw-ingest { color: #8a2e0a; } .card-spell .kw-swear, .card-spell .kw-oath { color: #1c4470; }
+.card-spell .kw-bind, .card-spell .kw-bound { color: #56247a; } .card-spell .kw-consume, .card-spell .kw-blood { color: #861020; }
+
+.card-type {
+  position: absolute; bottom: 0.75em; left: 5.4em; right: 5.4em; height: 1.4em; z-index: 4;
+  display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  font-family: 'Cinzel', serif; font-size: 0.5em; letter-spacing: 0.08em; color: #b9a988;
+}
+
+/* ---- cost: an iron ring set with soul-glass */
+.card-cost, .stat { position: absolute; display: grid; place-items: center; z-index: 5; }
+.card-cost span, .stat span {
+  position: relative; z-index: 1; font-family: 'Cinzel', serif; font-weight: 900; color: #fff; line-height: 1;
+  text-shadow: 0 0 0.1em #000, 0 0 0.1em #000, 0 0 0.1em #000, 0 0.08em 0.14em #000;
+}
+.card-cost { top: -0.4em; left: -0.4em; width: 2.85em; height: 2.85em; }
+.card-cost::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 210deg, #3a3026, #c9b48a, #4a3e30, #8a7656, #241d16, #6a5a44, #3a3026);
+  box-shadow: 0 0 0 0.08em #0a0806, 0 0.15em 0.35em rgba(0, 0, 0, 0.9);
+}
+.card-cost::after {
+  content: ''; position: absolute; inset: 0.3em; border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle at 38% 30%, #e8f6ff 0, #8cc8ff 14%, #2f72d8 42%, #0f2c6e 72%, #06122e 100%);
+  box-shadow: inset 0 0 0.35em rgba(0, 0, 0, 0.8), 0 0 0 0.07em #0a0806, 0 0 0.5em rgba(70, 150, 255, 0.45);
+}
+.card-cost span { font-size: 1.5em; }
+.card-cost.blood::before { clip-path: polygon(50% 0, 72% 28%, 90% 52%, 94% 70%, 84% 88%, 64% 99%, 36% 99%, 16% 88%, 6% 70%, 10% 52%, 28% 28%); border-radius: 0; background: linear-gradient(#c9b48a, #4a3e30 60%, #241d16); }
+.card-cost.blood::after {
+  inset: 0.24em; border-radius: 0;
+  clip-path: polygon(50% 0, 72% 28%, 90% 52%, 94% 70%, 84% 88%, 64% 99%, 36% 99%, 16% 88%, 6% 70%, 10% 52%, 28% 28%);
+  background: radial-gradient(circle at 40% 60%, #ffb0a0 0, #e0402e 25%, #8a120a 60%, #2a0302 100%);
+}
+.card-cost.blood span { margin-top: 0.45em; }
+
+/* ---- attack: a bronze hexagon; health: a crimson heater shield */
+.stat { bottom: -0.4em; width: 2.75em; height: 2.75em; }
+.stat span { font-size: 1.45em; }
+.stat-atk { left: -0.4em; }
+.stat-atk::before, .stat-atk::after { content: ''; position: absolute; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); }
+.stat-atk::before { inset: 0; background: linear-gradient(#d8c49a, #4a3a24 55%, #1a120a); filter: drop-shadow(0 0.12em 0.2em #000); }
+.stat-atk::after { inset: 0.2em; background: radial-gradient(circle at 40% 28%, #fff0b8 0, #f0b040 30%, #a8620e 65%, #3e2004 100%); }
+.stat-hp { right: -0.4em; }
+.stat-hp::before, .stat-hp::after { content: ''; position: absolute; border-radius: 12% 12% 50% 50% / 10% 10% 62% 62%; }
+.stat-hp::before { inset: 0.08em 0.1em 0; background: linear-gradient(#d8c49a, #4a3a24 55%, #1a120a); box-shadow: 0 0.12em 0.25em rgba(0, 0, 0, 0.9), 0 0 0 0.06em #0a0604; }
+.stat-hp::after { inset: 0.28em 0.3em 0.2em; background: radial-gradient(circle at 40% 28%, #ffb4a4 0, #e2402c 30%, #9a160c 62%, #3a0402 100%); }
+.stat-hp span { margin-top: -0.12em; }
+.stat.up span { color: #9dffaa; }
+.stat.down span { color: #ffb0a4; }
+.stat-hp.down::after { background: radial-gradient(circle at 40% 28%, #b04030 0, #6a0c06 50%, #240201 100%); }
+.stat-hp.down span { color: #ff6a58; text-shadow: 0 0 0.1em #000, 0 0 0.1em #000, 0 0 0.2em #000; }
+
+.card-count { position: absolute; top: 0.5em; right: 0.45em; z-index: 6; font-family: 'Cinzel', serif; font-weight: 900; font-size: 1.1em; padding: 0.1em 0.45em; background: #1a120a; border: 0.1em solid var(--gold); border-radius: 0.3em; color: var(--gold-hi); box-shadow: 0 0.15em 0.4em #000; }
+.card.dim { filter: grayscale(0.85) brightness(0.55); }
+
+/* ---- rarity */
+.card.rarity-rare { box-shadow: 0 0.35em 0.9em rgba(0, 0, 0, 0.8), 0 0 0.5em rgba(80, 150, 255, 0.18); }
+.card.rarity-epic { box-shadow: 0 0.35em 0.9em rgba(0, 0, 0, 0.8), 0 0 0.7em rgba(180, 90, 255, 0.28); }
+.card.rarity-legendary { box-shadow: 0 0.35em 0.9em rgba(0, 0, 0, 0.8), 0 0 0.9em rgba(255, 160, 50, 0.4), 0 0 0.15em rgba(255, 200, 110, 0.6); }
+.card.rarity-legendary::before {
+  content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 230, 170, 0.0) 42%, rgba(255, 236, 190, 0.38) 50%, rgba(255, 230, 170, 0) 58%, transparent 62%);
+  background-size: 300% 100%; background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  animation: legend-sheen 5.5s ease-in-out infinite;
+}
+@keyframes legend-sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
+.crest-flame { transform-box: fill-box; transform-origin: 50% 90%; }
+
+/* flames inside art and frames */
+.art-flame { transform-box: fill-box; transform-origin: 50% 90%; animation: flame-flicker 1.6s ease-in-out infinite alternate; }
+@keyframes flame-flicker { 0% { transform: scale(1, 1); opacity: 0.95; } 40% { transform: scale(0.85, 1.12) skewX(-4deg); opacity: 1; } 70% { transform: scale(1.08, 0.92) skewX(3deg); } 100% { transform: scale(0.94, 1.06); opacity: 0.85; } }
+
+/* particles inside art */
+.particles circle { transform-box: fill-box; }
+.p-ember circle, .p-spark circle, .p-mote circle { animation: rise ease-in infinite; }
+.p-snow circle, .p-dust circle { animation: fall linear infinite; }
+.p-speck circle { animation: drift-in ease-in-out infinite alternate; }
+@keyframes rise { 0% { transform: translateY(20px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-40px) translateX(6px); opacity: 0; } }
+@keyframes fall { 0% { transform: translate(0, -20px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-8px, 40px); opacity: 0; } }
+@keyframes drift-in { 0% { transform: translate(-6px, 4px) scale(0.6); opacity: 0.2; } 100% { transform: translate(6px, -6px) scale(1.4); opacity: 0.9; } }
+
+/* ---- card back: oxblood leather, iron corner caps, an engraved lancet sigil */
+.card-back {
+  --back-sigil: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 100'><g fill='none' stroke='%23c9a35e' stroke-opacity='.5'><path d='M14 84V40C14 24 26 14 36 8C46 14 58 24 58 40V84Z' stroke-width='1.4'/><path d='M18 80V41C18 28 28 19 36 14C44 19 54 28 54 41V80Z' stroke-width='.6'/><circle cx='36' cy='50' r='17' stroke-width='.8'/><circle cx='36' cy='50' r='20' stroke-width='.4' stroke-dasharray='1.5 2.5'/><path d='M36 26V8M36 74V92M8 50H14M58 50H64' stroke-width='.7'/></g><g fill='%23c9a35e' fill-opacity='.55'><circle cx='36' cy='88' r='1.6'/><circle cx='36' cy='8' r='1.6'/></g></svg>");
+  width: 3.6em; height: 5em; border-radius: 0.35em; flex: none;
+  display: grid; place-items: center; position: relative;
+  background:
+    var(--back-sigil) center / 92% 92% no-repeat,
+    radial-gradient(circle at 50% 50%, rgba(255, 140, 60, 0.22), transparent 45%),
+    var(--stone-noise),
+    radial-gradient(ellipse at 50% 40%, #5a2218, #2a0e0a 60%, #140605);
+  border: 0.14em solid #1a120c;
+  box-shadow: inset 0 0 0 0.12em #6a5236, inset 0 0 0 0.22em #170c08, inset 0 0 0.8em rgba(0, 0, 0, 0.8), 0 0.25em 0.6em rgba(0, 0, 0, 0.85);
+}
+.card-back::before {
+  /* iron corner caps */
+  content: ''; position: absolute; inset: -0.05em; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(135deg, #8a7a5e 0, #3a3026 0.7em, transparent 0.72em) top left / 50% 50% no-repeat,
+    linear-gradient(225deg, #8a7a5e 0, #3a3026 0.7em, transparent 0.72em) top right / 50% 50% no-repeat,
+    linear-gradient(45deg, #6a5a44 0, #2a2219 0.7em, transparent 0.72em) bottom left / 50% 50% no-repeat,
+    linear-gradient(315deg, #6a5a44 0, #2a2219 0.7em, transparent 0.72em) bottom right / 50% 50% no-repeat;
+}
+.card-back .glyph { position: relative; width: 52%; height: 52%; fill: #e0b468; opacity: 0.85; filter: drop-shadow(0 0 0.25em #ff7a2a) drop-shadow(0 0.05em 0.05em #000); }
+.card-back.mini { position: absolute; width: 2.8em; height: 3.9em; }
+.card-back.mini::before { background-size: 50% 50%; }
